@@ -6,26 +6,10 @@ An isolated copy of the IMD PICKS redesign, built for the owner's approval. It i
 | --- | --- |
 | Source | `identity-md-launches/goal-3893-imd-picks-visual`, branch `main`, `web/` |
 | Commit built | `c7f8eb93ba6a5561b787c2ac3f876039e353f4cf` (still the newest on `main` on 2026-12-25) |
-| Published folder | `dist/`: 55 files, 11,098,661 bytes (11.1 MB) |
-| Folder as Vite wrote it | 55 files, 14,051,493 bytes |
+| Published folder | `dist/`: 56 files, 14,051,534 bytes (14.1 MB) |
 | Public address | Issued by the IdentityMD network when it pins `dist/` after this work is accepted. It did not exist when this was written. |
 
-`dist/` differs from the build in two places. Every other file is byte-identical.
-
-1. **Added:** `preview-commit.txt`, which holds the full commit.
-2. **Left out:** `assets/CYZ2qwst/eng.traineddata.gz`, the text-recognition data. See the next section.
-
-## The one missing file
-
-The network accepts at most 8,388,608 bytes per submission. The complete `dist/` alone compresses to 8,768,404 bytes, so it cannot be submitted whole. Three options were open:
-
-- change or recompress the export, which the brief forbids;
-- deliver no preview;
-- leave out one file.
-
-`eng.traineddata.gz` (2,952,873 bytes) was left out because nothing else that large affects so little. It is used only to read a bet slip from an uploaded screenshot on `#/stake`, which is not one of the eight review routes.
-
-**Effect:** in the preview, uploading a screenshot on `#/stake` shows the app's own message, "The image could not be read. Copy its text or add a game from the schedule." Pasting slip text works. The complete build read the same test image correctly, so this is a limit of the preview, not a fault in the redesign. Rebuilding (below) brings the file back.
+`dist/` is the complete build, exactly as Vite wrote it (55 files, 14,051,493 bytes), plus `preview-commit.txt`, which holds the full commit. An earlier copy of this preview lacked the text-recognition file `assets/CYZ2qwst/eng.traineddata.gz`. It is now included, so reading a bet slip from a screenshot on `#/stake` works.
 
 ## What each route showed
 
@@ -33,12 +17,12 @@ Checked on 2026-12-25 in headless Chromium at 390×844 and 1440×900. The export
 
 | Route | What it showed (same at both widths unless noted) | Unavailable message |
 | --- | --- | --- |
-| `#/` | "Beyond the Odds." hero, "Build your report" and "Live scores" buttons, sports gallery, pricing | **Yes:** "Could not load upcoming events." and "ESPN schedules could not be loaded.", each with "Retry schedules". At 1440 the page also got as far as "Recent research is unavailable." and "The performance record could not be completed." |
-| `#/sports/NHL` | NHL banner, search, sport filters, date filter; selection panel at 1440 | **Yes:** "Schedule unavailable: NHL" with "Retry schedules" |
+| `#/` | "Beyond the Odds." hero, "Build your report" and "Live scores" buttons, sports gallery, pricing | **Yes:** "Could not load upcoming events." and "ESPN schedules could not be loaded.", each with "Retry schedules". Not schedules: "Recent research is unavailable." and "The performance record could not be completed." |
+| `#/sports/NHL` | NHL banner, search, sport filters, date filter; selection panel at 1440 | **Yes:** "ESPN schedules could not be loaded." with "Retry schedules" (in an earlier run, "Schedule unavailable: NHL") |
 | `#/picks` | "No events selected yet." and "Browse sports"; selection panel at 1440 | No |
 | `#/request` | "Bring any sports event." with the event form | No |
 | `#/mine` | Connect wallet, saved selections (empty), notifications | No |
-| `#/record` | Track Record introduction and Your predictions | Not a schedule. "The performance record could not be completed. No accuracy is shown.", because public Ethereum endpoints refused some reads |
+| `#/record` | Track Record introduction and Your predictions | Not a schedule. "The performance record could not be completed. No accuracy is shown.", because the public Ethereum endpoints could not be read from the build machine |
 | `#/how` | Seven-step tutorial, payment terms, safer-play information | No |
 | `#/recovered/2ca87b37-1f36-4fad-a9c5-abc236b42cdf` | The bundled four-game NHL report with BEST PICK cards, marked "Preliminary, unverified" | No |
 
@@ -51,7 +35,20 @@ Differences the owner may notice:
 - **Wallet buttons are the real ones.** The Connect and Swap controls are unchanged production code. The review does not need them.
 - **Shared links** still use imdpicks.com for the canonical address and preview image, as built.
 
-One visual defect was found and left alone, because the brief allows no style change: on `#/record` the error icon covers the first letter of the message. Details are in [docs/VALIDATION.md](docs/VALIDATION.md).
+## For the owner to decide
+
+An independent review found the issues below in the redesign itself. All were reproduced. None was changed here, because this preview must show the site exactly as built. Fixing one needs a commit in the source repository and a rebuilt preview.
+
+| Issue | Suggested fix |
+| --- | --- |
+| **Checkout, `#/request`:** when Ethereum cannot be read, the dialog says "The checkout contract is not on Ethereum yet", which was not verified | Say "Could not verify checkout on Ethereum. Nothing was charged. Your selection is saved in this browser." and keep payment closed |
+| **`#/record`:** the error icon covers the first letter of the message | Set `padding-inline-start: 42px` on that notice |
+| **`#/sports/NHL`:** closing "Add NHL event" with Escape loses the keyboard position | Return focus to the button that opened the dialog |
+| **Home, hero:** two display lines come before the text that says what the site sells | Headline "Build a sports research report", one line of explanation, and "Browse sports" on the button |
+| **Home, sections:** small capital labels sit above seven headings, and "Choose your lineup" appears twice | Remove the labels and make the headings descriptive |
+| **Home, text sizes:** 16 repeated sizes and five weights at phone width, some text only 10px | Use the existing five-step scale plus the hero size, and three weights |
+
+The first three are defects. The last three are design choices. File and line references are in [docs/VALIDATION.md](docs/VALIDATION.md).
 
 ## Install, preview and rebuild
 
@@ -67,7 +64,7 @@ To rebuild:
 
 ```sh
 cd web
-npx vite build        # empties and rewrites ../dist, including the text-recognition file
+npx vite build        # empties and rewrites ../dist
 printf 'c7f8eb93ba6a5561b787c2ac3f876039e353f4cf\n' > ../dist/preview-commit.txt
 ```
 
